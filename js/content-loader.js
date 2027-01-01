@@ -117,12 +117,13 @@
           var oldThumb = staticByHref[key].querySelector('.award-thumb');
           if (oldThumb) img = oldThumb.outerHTML;
         }
+        var levelHtml = a.level ? '<span class="award-item-level">' + esc(a.level) + '</span>' : '';
         return (
           '<a class="award-item" href="' + esc(safeUrl(href)) + '">' +
-          '<div class="award-item-main"><span class="award-item-index">' + esc(a.index) + '</span>' +
+          '<div class="award-item-main"><div class="award-item-meta"><span class="award-item-index">' + esc(a.index) + '</span>' +
+          levelHtml + '</div>' +
           '<h3>' + esc(a.title) + '</h3><p>' + esc(a.sub) + '</p></div>' +
           img +
-          '<span class="project-status award-level">' + esc(a.level) + '</span>' +
           '<span class="award-item-arrow">→</span></a>'
         );
       })

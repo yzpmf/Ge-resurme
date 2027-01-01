@@ -1078,14 +1078,16 @@ html.motion.motion-go #site-content section[id].section-visible {
 .award-item {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 26px 10px;
+  gap: 22px;
+  padding: 26px 12px;
   border-bottom: 1px solid var(--hairline);
-  transition: var(--duration-fast) var(--ease);
+  transition: background var(--duration-fast) var(--ease);
 }
 .award-item:hover {
   background: var(--card);
-  padding-left: 22px;
+}
+.award-item:hover .award-item-main {
+  transform: translateX(6px);
 }
 /* 证书缩略图 */
 .award-thumb {
@@ -1113,26 +1115,46 @@ html.motion.motion-go #site-content section[id].section-visible {
   object-fit: contain;
   object-position: center;
 }
-.award-item .award-level {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
 .award-item:hover .award-thumb img {
   transform: scale(1.05);
   filter: saturate(1.02);
 }
 .award-item-main {
-  flex: 1;
+  flex: 0 1 405px;
+  max-width: 48%;
   min-width: 0;
+  margin-right: auto;
+  overflow: hidden;
+  transition: transform var(--duration-fast) var(--ease);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 64%, rgba(0, 0, 0, 0.38) 85%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 64%, rgba(0, 0, 0, 0.38) 85%, transparent 100%);
+}
+.award-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
 }
 .award-item-index {
-  display: block;
+  display: inline-block;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.2em;
   color: var(--vermillion);
-  margin-bottom: 6px;
+  line-height: 1.2;
+}
+.award-item-level {
+  display: inline-block;
+  padding-left: 10px;
+  border-left: 1px solid var(--hairline);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  line-height: 1.2;
+  white-space: nowrap;
 }
 .award-item-main h3 {
   color: var(--ink);
@@ -1140,13 +1162,18 @@ html.motion.motion-go #site-content section[id].section-visible {
   font-weight: var(--weight-black);
   font-size: 20px;
   margin-bottom: 4px;
-  text-wrap: balance;
+  white-space: nowrap;
+  overflow: hidden;
 }
 .award-item-main p {
   color: var(--muted);
   font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
 }
 .award-item-arrow {
+  width: 20px;
+  text-align: right;
   font-family: var(--font-mono);
   font-size: 18px;
   color: var(--muted);
@@ -2231,6 +2258,17 @@ footer {
   }
   .project-index {
     font-size: 26px;
+  }
+  .award-item {
+    gap: 14px;
+    padding: 20px 6px;
+  }
+  .award-item-main {
+    flex: 1 1 0;
+    max-width: none;
+  }
+  .award-item-main h3 {
+    font-size: 17px;
   }
   .award-thumb {
     width: 118px;
