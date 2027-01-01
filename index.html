@@ -41,13 +41,6 @@
     <script src="js/page-launch.js?v=ccf-member-20261111"></script>
     <style id="welcome-critical">
 /* Critical welcome styles are also inlined in index.html, so Hello paints immediately. */
-@font-face {
-  font-family: 'Pacifico';
-  font-weight: 400;
-  font-style: normal;
-  font-display: block;
-  src: url('fonts/vendor/pacifico.woff2') format('woff2');
-}
 html { scrollbar-gutter: stable; }
 html.site-booting, html.welcome-active { background: #f6f2ea; }
 html.welcome-active, .welcome-active body { overflow: hidden; }
@@ -76,7 +69,7 @@ html.welcome-font-fallback {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 90px 24px 140px;
+  padding: 90px 24px 136px;
   text-align: center;
   background:
     radial-gradient(ellipse 42% 46% at 70% 44%, rgba(201, 58, 34, 0.065), transparent 80%),
@@ -96,21 +89,9 @@ html.welcome-font-fallback {
   mask-image: radial-gradient(ellipse 58% 55% at 50% 47%, #000 10%, transparent 80%);
 }
 .welcome.is-leaving { opacity: 0; }
-.welcome-hello {
-  position: absolute;
-  top: 26px;
-  left: 42px;
-  z-index: 1;
-  font-family: 'Pacifico', cursive;
-  font-weight: 400;
-  font-size: 34px;
-  line-height: 1.2;
-  color: #497cc3;
-  animation: helloMarkIn 600ms 200ms ease both;
-}
 .welcome-brand {
   position: absolute;
-  top: 80px;
+  top: 38px;
   left: 42px;
   display: flex;
   align-items: center;
@@ -125,22 +106,29 @@ html.welcome-font-fallback {
   height: 31px;
   flex-shrink: 0;
 }
-.welcome .ribbon-svg { display: block; width: min(88vw, 860px); height: auto; overflow: visible; }
-.welcome #yzpmf-ribbon {
-  stroke-width: 70;
-  fill: none;
-  filter: none;
-  stroke-dasharray: 1000;
-  stroke-dashoffset: 0;
-  animation: helloWrite 2450ms cubic-bezier(0.42, 0, 0.32, 1) both;
+.welcome .hello-stage {
+  position: relative;
+  width: min(82vw, 650px);
+  aspect-ratio: 440 / 170;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.hello-word { filter: drop-shadow(0 3px 2px rgba(60, 40, 30, 0.10)); }
+.welcome .hello-canvas,
+.welcome .hello-static {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 8px 18px rgba(44, 30, 20, 0.10)) drop-shadow(0 2px 4px rgba(44, 30, 20, 0.06));
+}
+.welcome .hello-static { display: none; }
 .welcome-caption {
-  margin: 12px 0 0;
+  margin: 14px 0 0;
   font: 13px/1.8 'SimSun', 'Songti SC', serif;
   letter-spacing: 0.22em;
   color: #6f6359;
-  animation: captionIn 750ms 1750ms ease both;
+  animation: captionIn 800ms 1450ms cubic-bezier(0.22, 0.8, 0.28, 1) both;
 }
 .welcome-status {
   display: none;
@@ -155,21 +143,19 @@ html.welcome-font-fallback {
 }
 .status-dot { width: 4px; height: 4px; flex: 0 0 auto; border-radius: 50%; background: #bb4b33; animation: breathing 1600ms ease-in-out infinite; }
 .welcome[data-state='ready'] .status-dot { animation: none; opacity: 0.65; }
-@keyframes helloWrite { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
-@keyframes helloFlow { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
-@keyframes helloMarkIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes captionIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes breathing { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.8; } }
 @media (max-width: 480px) {
-  .welcome { padding: 90px 14px 130px; }
-  .welcome-hello { top: 22px; left: 24px; font-size: 28px; }
-  .welcome-brand { top: 66px; left: 24px; font-size: 11px; gap: 10px; }
-  .welcome .ribbon-svg { width: 94vw; }
-  .welcome-caption { margin-top: 26px; font-size: 12px; letter-spacing: 0.14em; }
+  .welcome { padding: 90px 14px 128px; }
+  .welcome-brand { top: 28px; left: 24px; font-size: 11px; gap: 10px; }
+  .welcome .hello-stage { width: 92vw; }
+  .welcome-caption { margin-top: 22px; font-size: 12px; letter-spacing: 0.14em; }
   .welcome-status { margin-top: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .welcome #yzpmf-ribbon, .welcome-caption, .status-dot, .welcome-hello { animation: none; }
+  .welcome .hello-canvas { display: none; }
+  .welcome .hello-static { display: block; }
+  .welcome-caption, .status-dot { animation: none; }
   .welcome { transition: none; }
 }
     </style>
@@ -223,7 +209,6 @@ html.welcome-font-fallback {
     <link rel="icon" type="image/svg+xml" href="images/logo-g.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
-    <link rel="preload" href="fonts/vendor/pacifico.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -238,38 +223,43 @@ html.welcome-font-fallback {
     <link rel="stylesheet" href="css/style.css?v=footer-coverblur4-20261111" data-site-style="main" media="print"
       onload="this.media='all';this.dataset.loaded='true'" onerror="this.dataset.loaded='error'" />
     <noscript><link rel="stylesheet" href="css/style.css" /></noscript>
-    <script src="js/welcome.js?v=hello-letters-20261105" defer
+    <script src="js/welcome.js?v=hello-liquid-20270101" defer
       onerror="document.documentElement.classList.remove('welcome-active','site-booting');document.getElementById('site-content')?.removeAttribute('inert')"></script>
   </head>
   <body>
   <div id="site-welcome" class="welcome" data-state="loading">
-    <span class="welcome-hello" role="img" aria-label="hello">hello</span>
     <div class="welcome-brand"><img class="welcome-seal" src="images/logo-g.svg" alt="" aria-hidden="true"><span>GE ZHENGHAO</span></div>
-    <svg class="ribbon-svg" viewBox="0 0 610 244" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hello-title">
-            <title id="hello-title">hello，欢迎来到葛政豪的个人网站</title>
-            <defs>
-                            <linearGradient id="sunset-ribbon" gradientUnits="userSpaceOnUse" x1="85" y1="215" x2="525" y2="30">
-                <stop offset="0%" stop-color="#FF7A2F" />
-                <stop offset="28%" stop-color="#FF3D6E" />
-                <stop offset="58%" stop-color="#A64DFF" />
-                <stop offset="82%" stop-color="#4D7DFF" />
-                <stop offset="100%" stop-color="#3DB6FF" />
-              </linearGradient>
-              <linearGradient id="stream-a" gradientUnits="userSpaceOnUse" x1="24" y1="220" x2="596" y2="178">
-                <stop offset="0%" stop-color="#3DB6FF" />
-                <stop offset="100%" stop-color="#8F5BFF" />
-              </linearGradient>
-              <linearGradient id="stream-b" gradientUnits="userSpaceOnUse" x1="70" y1="36" x2="592" y2="80">
-                <stop offset="0%" stop-color="#FF9A4D" />
-                <stop offset="100%" stop-color="#FF4D8A" />
-              </linearGradient>
-              <mask id="hello-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="610" height="244" style="mask-type:alpha"><path id="yzpmf-ribbon" pathLength="1000" d="M 201.4 173.7 Q 204.2 173.7 205.7 176.3 Q 207.3 178.8 207.3 183.3 L 207.3 183.3 Q 207.3 191.7 203.3 196.4 L 203.3 196.4 Q 193.6 207.6 183.3 214.8 Q 173.0 222.0 159.9 222.0 L 159.9 222.0 Q 149.1 222.0 143.6 215.8 Q 138.1 209.5 138.1 197.7 L 138.1 197.7 Q 138.1 191.7 141.1 176.5 L 141.1 176.5 Q 143.8 163.2 143.8 158.1 L 143.8 158.1 Q 143.8 154.7 141.5 154.7 L 141.5 154.7 Q 138.8 154.7 133.7 161.8 Q 128.6 168.9 123.5 180.5 Q 118.4 192.2 115.3 205.1 L 115.3 205.1 Q 111.2 222.0 95.4 222.0 L 95.4 222.0 Q 89.0 222.0 87.0 217.4 Q 85.0 212.9 85.0 201.0 L 85.0 201.0 Q 85.0 194.3 85.2 190.3 L 85.2 190.3 L 85.4 173.3 Q 85.4 140.7 92.1 105.4 Q 98.8 70.0 111.8 46.0 Q 124.8 22.0 143.0 22.0 L 143.0 22.0 Q 152.7 22.0 158.8 30.4 Q 164.8 38.7 164.8 52.1 L 164.8 52.1 Q 164.8 73.4 152.3 96.4 Q 139.8 119.4 111.7 150.0 L 111.7 150.0 Q 111.0 161.0 111.0 172.7 L 111.0 172.7 Q 118.0 154.7 126.6 143.4 Q 135.2 132.1 143.5 127.2 Q 151.9 122.3 158.9 122.3 L 158.9 122.3 Q 172.6 122.3 172.6 136.1 L 172.6 136.1 Q 172.6 144.3 168.0 165.9 L 168.0 165.9 Q 163.9 184.3 163.9 190.3 L 163.9 190.3 Q 163.9 198.7 170.1 198.7 L 170.1 198.7 Q 174.3 198.7 180.1 193.5 Q 186.0 188.3 195.7 176.7 L 195.7 176.7 Q 198.2 173.7 201.4 173.7 L 201.4 173.7 M 138.5 43.0 Q 134.7 43.0 130.1 53.9 Q 125.4 64.8 121.1 83.3 Q 116.7 101.8 114.0 123.6 L 114.0 123.6 Q 127.1 108.1 135.7 89.9 Q 144.3 71.7 144.3 56.9 L 144.3 56.9 Q 144.3 50.1 142.8 46.6 Q 141.3 43.0 138.5 43.0 L 138.5 43.0 M 284.6 173.7 Q 287.3 173.7 288.9 176.3 Q 290.5 178.8 290.5 183.3 L 290.5 183.3 Q 290.5 191.7 286.5 196.4 L 286.5 196.4 Q 278.7 205.9 264.4 214.0 Q 250.1 222.0 233.8 222.0 L 233.8 222.0 Q 211.6 222.0 199.3 209.9 Q 187.0 197.9 187.0 176.9 L 187.0 176.9 Q 187.0 162.3 193.1 149.7 Q 199.3 137.1 210.2 129.7 Q 221.1 122.3 234.8 122.3 L 234.8 122.3 Q 247.1 122.3 254.5 129.6 Q 261.9 136.9 261.9 149.4 L 261.9 149.4 Q 261.9 164.0 251.5 174.5 Q 241.0 185.0 216.0 191.1 L 216.0 191.1 Q 221.3 200.8 236.1 200.8 L 236.1 200.8 Q 245.6 200.8 257.8 194.2 Q 270.0 187.5 278.9 176.7 L 278.9 176.7 Q 281.4 173.7 284.6 173.7 L 284.6 173.7 M 231.2 143.1 Q 223.4 143.1 218.0 152.2 Q 212.6 161.3 212.6 174.2 L 212.6 174.2 L 212.6 174.6 Q 225.1 171.6 232.3 165.7 Q 239.5 159.8 239.5 151.9 L 239.5 151.9 Q 239.5 147.9 237.3 145.5 Q 235.1 143.1 231.2 143.1 L 231.2 143.1 M 353.6 173.7 Q 356.3 173.7 357.9 176.3 Q 359.5 178.8 359.5 183.3 L 359.5 183.3 Q 359.5 191.7 355.5 196.4 L 355.5 196.4 Q 346.4 207.6 335.7 214.8 Q 325.0 222.0 311.5 222.0 L 311.5 222.0 Q 292.8 222.0 283.8 205.1 Q 274.8 188.1 274.8 161.3 L 274.8 161.3 Q 274.8 135.4 281.5 102.4 Q 288.2 69.4 301.2 45.7 Q 314.2 22.0 332.2 22.0 L 332.2 22.0 Q 342.4 22.0 348.2 31.4 Q 354.0 40.8 354.0 58.4 L 354.0 58.4 Q 354.0 83.6 340.0 116.8 Q 326.1 150.0 302.1 182.6 L 302.1 182.6 Q 303.6 191.3 307.0 195.0 Q 310.4 198.7 315.9 198.7 L 315.9 198.7 Q 324.6 198.7 331.1 193.7 Q 337.7 188.8 347.9 176.7 L 347.9 176.7 Q 350.4 173.7 353.6 173.7 L 353.6 173.7 M 327.5 43.0 Q 322.7 43.0 316.5 60.5 Q 310.4 78.1 305.7 104.1 Q 301.1 130.1 300.7 154.1 L 300.7 154.1 Q 315.7 129.3 324.6 104.4 Q 333.5 79.6 333.5 59.0 L 333.5 59.0 Q 333.5 43.0 327.5 43.0 L 327.5 43.0 M 422.6 173.7 Q 425.3 173.7 426.9 176.3 Q 428.5 178.8 428.5 183.3 L 428.5 183.3 Q 428.5 191.7 424.5 196.4 L 424.5 196.4 Q 415.4 207.6 404.7 214.8 Q 394.0 222.0 380.4 222.0 L 380.4 222.0 Q 361.8 222.0 352.8 205.1 Q 343.8 188.1 343.8 161.3 L 343.8 161.3 Q 343.8 135.4 350.5 102.4 Q 357.2 69.4 370.2 45.7 Q 383.2 22.0 401.2 22.0 L 401.2 22.0 Q 411.3 22.0 417.2 31.4 Q 423.0 40.8 423.0 58.4 L 423.0 58.4 Q 423.0 83.6 409.0 116.8 Q 395.1 150.0 371.1 182.6 L 371.1 182.6 Q 372.6 191.3 376.0 195.0 Q 379.4 198.7 384.9 198.7 L 384.9 198.7 Q 393.6 198.7 400.1 193.7 Q 406.7 188.8 416.9 176.7 L 416.9 176.7 Q 419.4 173.7 422.6 173.7 L 422.6 173.7 M 396.5 43.0 Q 391.7 43.0 385.5 60.5 Q 379.4 78.1 374.7 104.1 Q 370.1 130.1 369.7 154.1 L 369.7 154.1 Q 384.7 129.3 393.6 104.4 Q 402.5 79.6 402.5 59.0 L 402.5 59.0 Q 402.5 43.0 396.5 43.0 L 396.5 43.0 M 519.3 156.0 Q 522.0 156.0 523.5 158.7 Q 525.0 161.5 525.0 165.7 L 525.0 165.7 Q 525.0 175.9 518.9 177.8 L 518.9 177.8 Q 506.2 182.2 490.9 182.8 L 490.9 182.8 Q 486.9 200.6 475.1 211.3 Q 463.2 222.0 448.2 222.0 L 448.2 222.0 Q 435.5 222.0 426.5 215.9 Q 417.5 209.7 412.8 199.6 Q 408.2 189.4 408.2 177.6 L 408.2 177.6 Q 408.2 161.5 414.3 148.9 Q 420.4 136.3 431.2 129.2 Q 442.0 122.1 455.2 122.1 L 455.2 122.1 Q 471.2 122.1 481.1 133.2 Q 490.9 144.3 492.6 160.6 L 492.6 160.6 Q 502.6 160.0 516.3 156.4 L 516.3 156.4 Q 518.0 156.0 519.3 156.0 L 519.3 156.0 M 449.9 199.6 Q 456.6 199.6 461.6 194.1 Q 466.6 188.6 468.3 178.2 L 468.3 178.2 Q 461.7 173.7 458.2 166.6 Q 454.7 159.4 454.7 151.3 L 454.7 151.3 Q 454.7 147.9 455.4 144.5 L 455.4 144.5 L 454.3 144.5 Q 445.8 144.5 440.2 152.7 Q 434.6 160.8 434.6 175.7 L 434.6 175.7 Q 434.6 187.3 439.2 193.4 Q 443.7 199.6 449.9 199.6 L 449.9 199.6" fill="none" stroke="#fff" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"></path></mask>
-            </defs>
-            
-            
-            <path class="hello-word" d="M 201.4 173.7 Q 204.2 173.7 205.7 176.3 Q 207.3 178.8 207.3 183.3 L 207.3 183.3 Q 207.3 191.7 203.3 196.4 L 203.3 196.4 Q 193.6 207.6 183.3 214.8 Q 173.0 222.0 159.9 222.0 L 159.9 222.0 Q 149.1 222.0 143.6 215.8 Q 138.1 209.5 138.1 197.7 L 138.1 197.7 Q 138.1 191.7 141.1 176.5 L 141.1 176.5 Q 143.8 163.2 143.8 158.1 L 143.8 158.1 Q 143.8 154.7 141.5 154.7 L 141.5 154.7 Q 138.8 154.7 133.7 161.8 Q 128.6 168.9 123.5 180.5 Q 118.4 192.2 115.3 205.1 L 115.3 205.1 Q 111.2 222.0 95.4 222.0 L 95.4 222.0 Q 89.0 222.0 87.0 217.4 Q 85.0 212.9 85.0 201.0 L 85.0 201.0 Q 85.0 194.3 85.2 190.3 L 85.2 190.3 L 85.4 173.3 Q 85.4 140.7 92.1 105.4 Q 98.8 70.0 111.8 46.0 Q 124.8 22.0 143.0 22.0 L 143.0 22.0 Q 152.7 22.0 158.8 30.4 Q 164.8 38.7 164.8 52.1 L 164.8 52.1 Q 164.8 73.4 152.3 96.4 Q 139.8 119.4 111.7 150.0 L 111.7 150.0 Q 111.0 161.0 111.0 172.7 L 111.0 172.7 Q 118.0 154.7 126.6 143.4 Q 135.2 132.1 143.5 127.2 Q 151.9 122.3 158.9 122.3 L 158.9 122.3 Q 172.6 122.3 172.6 136.1 L 172.6 136.1 Q 172.6 144.3 168.0 165.9 L 168.0 165.9 Q 163.9 184.3 163.9 190.3 L 163.9 190.3 Q 163.9 198.7 170.1 198.7 L 170.1 198.7 Q 174.3 198.7 180.1 193.5 Q 186.0 188.3 195.7 176.7 L 195.7 176.7 Q 198.2 173.7 201.4 173.7 L 201.4 173.7 M 138.5 43.0 Q 134.7 43.0 130.1 53.9 Q 125.4 64.8 121.1 83.3 Q 116.7 101.8 114.0 123.6 L 114.0 123.6 Q 127.1 108.1 135.7 89.9 Q 144.3 71.7 144.3 56.9 L 144.3 56.9 Q 144.3 50.1 142.8 46.6 Q 141.3 43.0 138.5 43.0 L 138.5 43.0 M 284.6 173.7 Q 287.3 173.7 288.9 176.3 Q 290.5 178.8 290.5 183.3 L 290.5 183.3 Q 290.5 191.7 286.5 196.4 L 286.5 196.4 Q 278.7 205.9 264.4 214.0 Q 250.1 222.0 233.8 222.0 L 233.8 222.0 Q 211.6 222.0 199.3 209.9 Q 187.0 197.9 187.0 176.9 L 187.0 176.9 Q 187.0 162.3 193.1 149.7 Q 199.3 137.1 210.2 129.7 Q 221.1 122.3 234.8 122.3 L 234.8 122.3 Q 247.1 122.3 254.5 129.6 Q 261.9 136.9 261.9 149.4 L 261.9 149.4 Q 261.9 164.0 251.5 174.5 Q 241.0 185.0 216.0 191.1 L 216.0 191.1 Q 221.3 200.8 236.1 200.8 L 236.1 200.8 Q 245.6 200.8 257.8 194.2 Q 270.0 187.5 278.9 176.7 L 278.9 176.7 Q 281.4 173.7 284.6 173.7 L 284.6 173.7 M 231.2 143.1 Q 223.4 143.1 218.0 152.2 Q 212.6 161.3 212.6 174.2 L 212.6 174.2 L 212.6 174.6 Q 225.1 171.6 232.3 165.7 Q 239.5 159.8 239.5 151.9 L 239.5 151.9 Q 239.5 147.9 237.3 145.5 Q 235.1 143.1 231.2 143.1 L 231.2 143.1 M 353.6 173.7 Q 356.3 173.7 357.9 176.3 Q 359.5 178.8 359.5 183.3 L 359.5 183.3 Q 359.5 191.7 355.5 196.4 L 355.5 196.4 Q 346.4 207.6 335.7 214.8 Q 325.0 222.0 311.5 222.0 L 311.5 222.0 Q 292.8 222.0 283.8 205.1 Q 274.8 188.1 274.8 161.3 L 274.8 161.3 Q 274.8 135.4 281.5 102.4 Q 288.2 69.4 301.2 45.7 Q 314.2 22.0 332.2 22.0 L 332.2 22.0 Q 342.4 22.0 348.2 31.4 Q 354.0 40.8 354.0 58.4 L 354.0 58.4 Q 354.0 83.6 340.0 116.8 Q 326.1 150.0 302.1 182.6 L 302.1 182.6 Q 303.6 191.3 307.0 195.0 Q 310.4 198.7 315.9 198.7 L 315.9 198.7 Q 324.6 198.7 331.1 193.7 Q 337.7 188.8 347.9 176.7 L 347.9 176.7 Q 350.4 173.7 353.6 173.7 L 353.6 173.7 M 327.5 43.0 Q 322.7 43.0 316.5 60.5 Q 310.4 78.1 305.7 104.1 Q 301.1 130.1 300.7 154.1 L 300.7 154.1 Q 315.7 129.3 324.6 104.4 Q 333.5 79.6 333.5 59.0 L 333.5 59.0 Q 333.5 43.0 327.5 43.0 L 327.5 43.0 M 422.6 173.7 Q 425.3 173.7 426.9 176.3 Q 428.5 178.8 428.5 183.3 L 428.5 183.3 Q 428.5 191.7 424.5 196.4 L 424.5 196.4 Q 415.4 207.6 404.7 214.8 Q 394.0 222.0 380.4 222.0 L 380.4 222.0 Q 361.8 222.0 352.8 205.1 Q 343.8 188.1 343.8 161.3 L 343.8 161.3 Q 343.8 135.4 350.5 102.4 Q 357.2 69.4 370.2 45.7 Q 383.2 22.0 401.2 22.0 L 401.2 22.0 Q 411.3 22.0 417.2 31.4 Q 423.0 40.8 423.0 58.4 L 423.0 58.4 Q 423.0 83.6 409.0 116.8 Q 395.1 150.0 371.1 182.6 L 371.1 182.6 Q 372.6 191.3 376.0 195.0 Q 379.4 198.7 384.9 198.7 L 384.9 198.7 Q 393.6 198.7 400.1 193.7 Q 406.7 188.8 416.9 176.7 L 416.9 176.7 Q 419.4 173.7 422.6 173.7 L 422.6 173.7 M 396.5 43.0 Q 391.7 43.0 385.5 60.5 Q 379.4 78.1 374.7 104.1 Q 370.1 130.1 369.7 154.1 L 369.7 154.1 Q 384.7 129.3 393.6 104.4 Q 402.5 79.6 402.5 59.0 L 402.5 59.0 Q 402.5 43.0 396.5 43.0 L 396.5 43.0 M 519.3 156.0 Q 522.0 156.0 523.5 158.7 Q 525.0 161.5 525.0 165.7 L 525.0 165.7 Q 525.0 175.9 518.9 177.8 L 518.9 177.8 Q 506.2 182.2 490.9 182.8 L 490.9 182.8 Q 486.9 200.6 475.1 211.3 Q 463.2 222.0 448.2 222.0 L 448.2 222.0 Q 435.5 222.0 426.5 215.9 Q 417.5 209.7 412.8 199.6 Q 408.2 189.4 408.2 177.6 L 408.2 177.6 Q 408.2 161.5 414.3 148.9 Q 420.4 136.3 431.2 129.2 Q 442.0 122.1 455.2 122.1 L 455.2 122.1 Q 471.2 122.1 481.1 133.2 Q 490.9 144.3 492.6 160.6 L 492.6 160.6 Q 502.6 160.0 516.3 156.4 L 516.3 156.4 Q 518.0 156.0 519.3 156.0 L 519.3 156.0 M 449.9 199.6 Q 456.6 199.6 461.6 194.1 Q 466.6 188.6 468.3 178.2 L 468.3 178.2 Q 461.7 173.7 458.2 166.6 Q 454.7 159.4 454.7 151.3 L 454.7 151.3 Q 454.7 147.9 455.4 144.5 L 455.4 144.5 L 454.3 144.5 Q 445.8 144.5 440.2 152.7 Q 434.6 160.8 434.6 175.7 L 434.6 175.7 Q 434.6 187.3 439.2 193.4 Q 443.7 199.6 449.9 199.6 L 449.9 199.6" fill="url(#sunset-ribbon)" mask="url(#hello-reveal)" />
-
-          </svg>
+    <div class="hello-stage" role="img" aria-label="hello，欢迎来到葛政豪的个人网站">
+      <canvas id="hello-canvas" class="hello-canvas" width="880" height="340" aria-hidden="true"></canvas>
+      <svg class="hello-static" viewBox="0 0 440 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g fill="none" stroke-width="15.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32.8 124.0C58.8 112.5 100.7 72.0 102.7 42.0" stroke="#22C2D8"/>
+          <path d="M102.7 42.0C103.9 23.9 84.6 20.9 76.2 35.5" stroke="#42BFB5"/>
+          <path d="M76.2 35.5C67.7 50.1 68.6 108.3 64.2 135.8" stroke="#6EB68C"/>
+          <path d="M64.2 135.8C64.7 106.1 78.0 83.0 95.2 80.8" stroke="#9EAA5F"/>
+          <path d="M95.2 80.8C110.7 78.8 111.5 96.7 108.8 109.0" stroke="#B8A346"/>
+          <path d="M108.8 109.0C105.7 123.3 104.3 134.6 120.2 136.4" stroke="#C99D36"/>
+          <path d="M120.2 136.4C137.3 138.3 178.7 113.5 178.2 93.0" stroke="#DC9422"/>
+          <path d="M178.2 93.0C177.6 69.0 149.3 71.0 144.0 100.5" stroke="#F2890D"/>
+          <path d="M144.0 100.5C139.7 124.1 153.0 138.0 176.0 138.2" stroke="#F27316"/>
+          <path d="M176.0 138.2C200.3 138.4 253.8 78.0 250.3 43.3" stroke="#F15126"/>
+          <path d="M250.3 43.3C248.2 22.7 235.4 16.6 225.3 39.0" stroke="#EE3136"/>
+          <path d="M225.3 39.0C214.9 62.0 212.8 85.2 213.0 106.7" stroke="#EC1D40"/>
+          <path d="M213.0 106.7C213.2 124.8 222.6 136.2 236.5 137.5" stroke="#EA0A4B"/>
+          <path d="M236.5 137.5C257.6 139.4 311.3 77.5 309.8 42.5" stroke="#E40359"/>
+          <path d="M309.8 42.5C308.8 20.5 296.2 20.9 283.8 41.5" stroke="#D5006A"/>
+          <path d="M283.8 41.5C272.2 60.9 273.0 89.0 273.2 109.0" stroke="#BF007D"/>
+          <path d="M273.2 109.0C273.4 127.1 281.5 138.9 295.5 138.3" stroke="#A9008F"/>
+          <path d="M295.5 138.3C317.5 137.3 328.5 80.0 353.0 81.5" stroke="#9000A6"/>
+          <path d="M353.0 81.5C368.6 79.5 378.1 93.0 375.3 106.5" stroke="#7800BC"/>
+          <path d="M375.3 106.5C372.4 120.3 364.1 136.0 347.2 137.5" stroke="#6900C9"/>
+          <path d="M347.2 137.5C330.8 139.0 329.2 125.3 330.0 109.0" stroke="#5A00D4"/>
+          <path d="M330.0 109.0C330.8 92.0 337.4 82.9 353.0 81.5" stroke="#4C01DE"/>
+          <path d="M353.0 81.5C365.6 80.4 375.7 90.4 387.0 91.8" stroke="#4004E9"/>
+          <path d="M387.0 91.8C396.5 93.0 402.3 89.2 406.5 79.2" stroke="#3707F1"/>
+        </g>
+      </svg>
+    </div>
     <p class="welcome-caption">欢迎来到葛政豪的个人网站</p>
     <p class="welcome-status" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span id="welcome-status-text">正在准备网站…</span></p>
   </div>
