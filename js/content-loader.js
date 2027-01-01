@@ -25,6 +25,25 @@
     if (/^(https?:\/\/|\.?\/|#|[a-z0-9一-龥_-]+\/)/i.test(u)) return u;
     return '#';
   }
+  /* 后台上传图是 /uploads/... 或绝对地址，书柜和奖项都认这两种。 */
+  function mediaUrl(u) {
+    u = String(u || '').trim();
+    if (/^\/uploads\//.test(u)) return 'https://con.gezhenghao.com' + u;
+    return u;
+  }
+  /* 线上 Netlify 会把 xxx.html 改写成 /xxx，比较链接时统一成同一种写法。 */
+  function awardKey(href) {
+    var u = String(href || '').trim();
+    if (!u) return '';
+    u = u.replace(/^https?:\/\/[^/]+/i, '').replace(/^\.?\//, '').split('#')[0];
+    u = u.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '').replace(/\/+$/, '');
+    return u;
+  }
+  function awardHref(a) {
+    if (a.detailUrl) return a.detailUrl;
+    if (a.id) return 'awards/view.html?id=' + encodeURIComponent(a.id);
+    return '';
+  }
   function arr(v) {
     return Array.isArray(v) ? v : [];
   }
@@ -77,18 +96,29 @@
     var grid = document.querySelector('.awards-grid');
     if (!grid || !awards.length) return;
     /* 后台还没有的静态条目保留，避免新加的会员证被旧列表整表盖掉。 */
-    var kept = Array.prototype.filter.call(grid.querySelectorAll('.award-item'), function (el) {
-      var href = el.getAttribute('href') || '';
-      return href && !awards.some(function (a) { return (a.detailUrl || '') === href; });
-    }).map(function (el) { return el.outerHTML; });
+    var staticByHref = {};
+    Array.prototype.forEach.call(grid.querySelectorAll('.award-item'), function (el) {
+      var key = awardKey(el.getAttribute('href') || '');
+      if (key) staticByHref[key] = el;
+    });
+    var kept = Object.keys(staticByHref).filter(function (key) {
+      return !awards.some(function (a) { return awardKey(awardHref(a)) === key; });
+    }).map(function (key) { return staticByHref[key].outerHTML; });
     grid.innerHTML = awards
       .map(function (a) {
+        var href = awardHref(a);
+        var key = awardKey(href);
         var thumbClass = a.imageFit === 'contain' ? 'award-thumb award-thumb-card' : 'award-thumb';
-        var img = a.image
-          ? '<span class="' + thumbClass + '"><img src="' + esc(safeUrl(a.image)) + '" alt="' + esc(a.title) + '" loading="lazy" /></span>'
+        var imgSrc = mediaUrl(a.image);
+        var img = imgSrc
+          ? '<span class="' + thumbClass + '"><img src="' + esc(safeUrl(imgSrc)) + '" alt="' + esc(a.title) + '" loading="lazy" /></span>'
           : '';
+        if (!img && staticByHref[key]) {
+          var oldThumb = staticByHref[key].querySelector('.award-thumb');
+          if (oldThumb) img = oldThumb.outerHTML;
+        }
         return (
-          '<a class="award-item" href="' + esc(safeUrl(a.detailUrl)) + '">' +
+          '<a class="award-item" href="' + esc(safeUrl(href)) + '">' +
           '<div class="award-item-main"><span class="award-item-index">' + esc(a.index) + '</span>' +
           '<h3>' + esc(a.title) + '</h3><p>' + esc(a.sub) + '</p></div>' +
           img +
@@ -117,7 +147,7 @@
       return;
     }
     window.BlogShelf.render(box, list.map(function (a) {
-      return { title: a.title, date: a.date, href: window.BlogArticles.url(a, 'cms'), cover: a.cover || '' };
+      return { title: a.title, date: a.date, href: window.BlogArticles.url(a, 'cms'), cover: mediaUrl(a.cover) };
     }));
   }
 
